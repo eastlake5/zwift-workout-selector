@@ -7,6 +7,7 @@ __pycache__/
 # local-only reference docs, not part of the published source
 CLAUDE.md
 webserver.txt
+service-commands.md
 workout-selector.md
 demo-cloudrun-investigation.md
 zws-demo-deploy.sh
