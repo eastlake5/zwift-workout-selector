@@ -22,7 +22,7 @@ ATHLETE_ID = "intervals_athlete_id"
 LAST_SCAN_RESULT = "last_scan_result"  # JSON: {"at": iso8601, **ingest_directory() stats}
 
 # Off by default so a fresh install's demo `sample`-tagged workouts (see
-# tools/generate_sample_workouts.py) show up in search right away; the owner
+# sample_workouts/) show up in search right away; the owner
 # flips this on once real workouts are loaded and the samples become noise
 # (owner decision 2026-09) rather than deleting the sample files themselves.
 HIDE_SAMPLE_TAG = "hide_sample_tag"

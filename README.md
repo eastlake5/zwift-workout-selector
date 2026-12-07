@@ -67,11 +67,10 @@ python3 -m venv .venv
 
 ### Quick start (try it with sample data)
 
-This repo bundles `sample_workouts/` — 150 synthetically generated `.zwo`
-files (see `tools/generate_sample_workouts.py`) covering the full range of
-searchable metrics, tagged `sample` so you can filter them out later. They
-exist so you can try every feature immediately after cloning, without first
-tracking down real workout files.
+This repo bundles `sample_workouts/` — 500 synthetically generated `.zwo`
+files covering the full range of searchable metrics, tagged `sample` so you
+can filter them out later. They exist so you can try every feature immediately
+after cloning, without first tracking down real workout files.
 
 1. Start the server:
    ```bash
@@ -189,7 +188,7 @@ python3 -m venv .venv
 
 ### クイックスタート（サンプルデータで試す）
 
-このリポジトリには`sample_workouts/`（150件の自動生成`.zwo`ファイル。生成方法は`tools/generate_sample_workouts.py`参照）を同梱しています。検索可能な各指標を幅広くカバーしており、`sample`タグが付いているため後から除外できます。クローン直後に、実際のワークアウトファイルを用意しなくても全機能を試せます。
+このリポジトリには`sample_workouts/`（500件の自動生成`.zwo`ファイル）を同梱しています。検索可能な各指標を幅広くカバーしており、`sample`タグが付いているため後から除外できます。クローン直後に、実際のワークアウトファイルを用意しなくても全機能を試せます。
 
 1. サーバーを起動:
    ```bash
