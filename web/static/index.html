@@ -10,7 +10,7 @@
 </head>
 <body>
 <header>
-  <h1>Zwift Workout Selector</h1>
+  <h1><span class="brand">ZWS</span><span class="brand-sub">Zwift Workout Selector</span></h1>
   <div class="header-actions">
     <div class="lang-switch" role="group" aria-label="Language">
       <button type="button" class="lang-btn" data-lang="ja">日本語</button>
@@ -124,40 +124,42 @@
     </fieldset>
   </section>
 
-  <section id="search-panel">
+  <div class="workspace">
+  <aside id="search-panel">
     <div class="search-panel-header">
       <h2 data-i18n="search.title">検索条件</h2>
       <button type="button" id="search-form-toggle" class="secondary">▲</button>
     </div>
     <form id="search-form">
-      <div class="row">
-        <label style="flex:1 1 320px"><span data-i18n="search.name_query">ワークアウト名</span>
-          <input type="text" name="name_query" style="width:100%" data-i18n-placeholder="search.name_query_placeholder" placeholder="部分一致で検索">
-        </label>
+      <div class="field">
+        <div class="field-label" data-i18n="search.name_query">ワークアウト名</div>
+        <input type="text" name="name_query" data-i18n-placeholder="search.name_query_placeholder" placeholder="部分一致で検索">
       </div>
-      <table class="range-table">
-        <tr>
-          <th data-i18n="search.duration_min">時間(分)</th>
-          <td><input type="number" name="duration_min" placeholder="min" class="num-sm"></td>
-          <td class="tilde">〜</td>
-          <td><input type="number" name="duration_max" placeholder="max" class="num-sm"></td>
-        </tr>
-        <tr>
-          <th>TSS</th>
-          <td><input type="number" name="tss_min" placeholder="min" class="num-sm"></td>
-          <td class="tilde">〜</td>
-          <td><input type="number" name="tss_max" placeholder="max" class="num-sm"></td>
-        </tr>
-        <tr>
-          <th>IF</th>
-          <td><input type="number" name="if_min" placeholder="min" step="0.01" class="num-sm"></td>
-          <td class="tilde">〜</td>
-          <td><input type="number" name="if_max" placeholder="max" step="0.01" class="num-sm"></td>
-        </tr>
-      </table>
 
-      <fieldset>
-        <legend data-i18n="search.primary_type">主タイプ</legend>
+      <div class="field">
+        <div class="field-label" data-i18n="search.duration_min">時間(分)</div>
+        <div class="chips" id="duration-chips">
+          <button type="button" class="chip" data-min="" data-max="45">~45</button>
+          <button type="button" class="chip" data-min="45" data-max="60">45-60</button>
+          <button type="button" class="chip" data-min="60" data-max="75">60-75</button>
+          <button type="button" class="chip" data-min="75" data-max="90">75-90</button>
+          <button type="button" class="chip" data-min="90" data-max="">90+</button>
+        </div>
+        <div class="range"><input type="number" name="duration_min" placeholder="min"><span class="tilde">〜</span><input type="number" name="duration_max" placeholder="max"></div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">TSS</div>
+        <div class="range"><input type="number" name="tss_min" placeholder="min"><span class="tilde">〜</span><input type="number" name="tss_max" placeholder="max"></div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">IF</div>
+        <div class="range"><input type="number" name="if_min" placeholder="min" step="0.01"><span class="tilde">〜</span><input type="number" name="if_max" placeholder="max" step="0.01"></div>
+      </div>
+
+      <div class="field">
+        <div class="field-label" data-i18n="search.primary_type">主タイプ</div>
         <div class="check-grid" data-name="primary_type">
           <label><input type="checkbox" value="recovery">recovery</label>
           <label><input type="checkbox" value="endurance">endurance</label>
@@ -168,10 +170,10 @@
           <label><input type="checkbox" value="mixed">mixed</label>
           <label><input type="checkbox" value="ftp_test">ftp_test</label>
         </div>
-      </fieldset>
+      </div>
 
-      <fieldset>
-        <legend data-i18n="search.sub_type">副タイプ</legend>
+      <div class="field">
+        <div class="field-label" data-i18n="search.sub_type">副タイプ</div>
         <div class="check-grid" data-name="sub_type">
           <label><input type="checkbox" value="is_rest_day">is_rest_day</label>
           <label><input type="checkbox" value="sweetspot_loose">sweetspot_loose</label>
@@ -184,75 +186,104 @@
           <label><input type="checkbox" value="has_high_cadence">has_high_cadence</label>
           <label><input type="checkbox" value="has_low_cadence">has_low_cadence</label>
         </div>
-      </fieldset>
-
-      <fieldset>
-        <legend data-i18n="search.structure">構造</legend>
-        <div class="check-grid" data-name="structure_type">
-          <label><input type="checkbox" value="steady">steady</label>
-          <label><input type="checkbox" value="interval">interval</label>
-          <label><input type="checkbox" value="mixed">mixed</label>
-        </div>
-      </fieldset>
-
-      <div class="row">
-        <label><span data-i18n="search.zone_emphasis">ゾーン強調 Z</span><input type="number" name="zone" min="1" max="6" class="num-xs"></label>
-        <label><span data-i18n="search.zone_min_pct">滞在率 &ge;</span> <input type="number" name="zone_min_pct" placeholder="%" class="num-sm"> %</label>
       </div>
 
-      <fieldset>
-        <legend data-i18n="search.flags">フラグ</legend>
-        <div class="tri-grid">
+      <div class="field">
+        <div class="field-label" data-i18n="search.structure">構造</div>
+        <div class="seg">
+          <label><input type="radio" name="structure_type" value="" checked><span data-i18n="search.all">すべて</span></label>
+          <label><input type="radio" name="structure_type" value="steady"><span>steady</span></label>
+          <label><input type="radio" name="structure_type" value="interval"><span>interval</span></label>
+          <label><input type="radio" name="structure_type" value="mixed"><span>mixed</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label" data-i18n="search.zone_emphasis">ゾーン強調（滞在率）</div>
+        <div class="zone-row">
+          <select name="zone">
+            <option value="">—</option>
+            <option value="1">Z1 Recovery</option>
+            <option value="2">Z2 Endurance</option>
+            <option value="3">Z3 Tempo</option>
+            <option value="4">Z4 Threshold</option>
+            <option value="5">Z5 VO2max</option>
+            <option value="6">Z6 Anaerobic</option>
+          </select>
+          <span class="unit">≥</span><input type="number" name="zone_min_pct" placeholder="%"><span class="unit">%</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label" data-i18n="search.flags">フラグ</div>
+        <div class="flag-rows">
           <label><span data-i18n="search.cadence">ケイデンス指定</span> <select name="cadence"><option value="">any</option><option value="yes" data-i18n="search.opt_yes">あり</option><option value="no" data-i18n="search.opt_no">なし</option></select></label>
           <label><span data-i18n="search.high_cadence">高ケイデンス(&ge;100rpm)</span> <select name="high_cadence"><option value="">any</option><option value="yes" data-i18n="search.opt_yes">あり</option><option value="no" data-i18n="search.opt_no">なし</option></select></label>
           <label><span data-i18n="search.low_cadence">低ケイデンス(&le;70rpm)</span> <select name="low_cadence"><option value="">any</option><option value="yes" data-i18n="search.opt_yes">あり</option><option value="no" data-i18n="search.opt_no">なし</option></select></label>
-          <label>FreeRide <select name="freeride"><option value="">any</option><option value="yes" data-i18n="search.opt_yes">あり</option><option value="no" data-i18n="search.opt_no">なし</option></select></label>
+          <label><span>FreeRide</span> <select name="freeride"><option value="">any</option><option value="yes" data-i18n="search.opt_yes">あり</option><option value="no" data-i18n="search.opt_no">なし</option></select></label>
           <label><span data-i18n="search.warmup">ウォームアップ</span> <select name="warmup"><option value="">any</option><option value="yes" data-i18n="search.opt_yes">あり</option><option value="no" data-i18n="search.opt_no">なし</option></select></label>
           <label><span data-i18n="search.cooldown">クールダウン</span> <select name="cooldown"><option value="">any</option><option value="yes" data-i18n="search.opt_yes">あり</option><option value="no" data-i18n="search.opt_no">なし</option></select></label>
         </div>
-      </fieldset>
+      </div>
 
-      <fieldset>
-        <legend data-i18n="search.tags">タグ</legend>
-        <div class="row">
-          <input type="text" id="tags-input" name="tags" style="flex:1 1 300px" data-i18n-placeholder="search.tags_placeholder" placeholder="クリックして追加、またはカンマ区切りで入力">
+      <div class="field">
+        <div class="field-label" data-i18n="search.tags">タグ</div>
+        <div class="tags-row">
+          <input type="text" id="tags-input" name="tags" data-i18n-placeholder="search.tags_placeholder" placeholder="クリックして追加、またはカンマ区切りで入力">
           <button type="button" id="tags-mode" class="secondary" data-mode="and">AND</button>
         </div>
         <div id="tag-chips" class="tag-chips"></div>
-      </fieldset>
+      </div>
 
-      <div class="row">
-        <label><span data-i18n="search.target_duration">目標時間(分)</span> <input type="number" name="target_duration" class="num-sm"></label>
-        <label><span data-i18n="search.target_tss">目標TSS</span> <input type="number" name="target_tss" class="num-sm"></label>
-        <label><span data-i18n="search.limit">件数</span> <input type="number" name="limit" value="100" class="num-sm"></label>
+      <div class="field field-sep">
+        <div class="field-label" data-i18n="search.targets">目標・件数</div>
+        <div class="targets">
+          <label><span data-i18n="search.target_duration">目標時間(分)</span><input type="number" name="target_duration" placeholder="—"></label>
+          <label><span data-i18n="search.target_tss">目標TSS</span><input type="number" name="target_tss" placeholder="—"></label>
+          <label><span data-i18n="search.limit">件数</span><input type="number" name="limit" value="100"></label>
+        </div>
+      </div>
+
+      <div class="field toggles">
         <label><input type="checkbox" name="include_duplicates" value="true"> <span data-i18n="search.include_duplicates">重複(同一内容)を含める</span></label>
         <label><input type="checkbox" name="favorites_only" value="true"> <span data-i18n="search.favorites_only">お気に入りのみ</span></label>
       </div>
 
-      <div class="row">
+      <div class="form-actions">
         <button type="submit" class="primary" data-i18n="search.submit">検索</button>
         <button type="button" class="secondary" id="clear-form" data-i18n="search.clear">検索条件クリア</button>
       </div>
     </form>
-  </section>
+  </aside>
 
+  <div class="results-col">
   <section id="results-panel">
-    <h2><span data-i18n="results.title">候補</span> <span id="result-count"></span></h2>
-    <div class="row sort-row">
-      <label><span data-i18n="results.sort_by">並べ替え:</span>
-        <select id="sort-field">
-          <option value="" data-i18n="results.sort_default">検索順(目標への近さ)</option>
-          <option value="duration_min" data-i18n="results.sort_duration">合計時間</option>
-          <option value="tss">TSS</option>
-          <option value="if">IF</option>
-        </select>
-      </label>
-      <button type="button" id="sort-dir" class="secondary" data-dir="asc" data-i18n="results.asc">昇順 ▲</button>
+    <div class="results-head">
+      <div class="result-count-wrap"><span id="result-count-num" class="count-num"></span><span id="result-count" class="count-label"></span></div>
+      <div class="sort-controls">
+        <span class="sort-label" data-i18n="results.sort_by">並べ替え</span>
+        <input type="hidden" id="sort-field" value="">
+        <div class="seg" id="sort-seg">
+          <button type="button" data-value="" class="active" data-i18n="results.sort_default">適合順</button>
+          <button type="button" data-value="duration_min">MIN</button>
+          <button type="button" data-value="tss">TSS</button>
+          <button type="button" data-value="if">IF</button>
+        </div>
+        <button type="button" id="sort-dir" class="secondary" data-dir="asc" data-i18n="results.asc">昇順 ▲</button>
+      </div>
     </div>
     <div class="row pagination-row" id="pagination-row-top" hidden>
       <button type="button" id="page-prev-top" class="secondary" data-i18n="results.page_prev">前へ</button>
       <span id="page-indicator-top"></span>
       <button type="button" id="page-next-top" class="secondary" data-i18n="results.page_next">次へ</button>
+    </div>
+    <div class="results-cols" aria-hidden="true">
+      <span></span>
+      <span data-i18n="results.col_profile">プロファイル</span>
+      <span data-i18n="results.col_name">名前</span>
+      <span class="c-metrics" data-i18n="results.col_metrics">分 / TSS / IF</span>
+      <span data-i18n="results.col_type">タイプ</span>
+      <span></span>
     </div>
     <div id="results"></div>
     <div class="row pagination-row" id="pagination-row-bottom" hidden>
@@ -267,6 +298,8 @@
     <button id="deliveries-refresh" data-i18n="deliveries.refresh">更新</button>
     <div id="deliveries"></div>
   </section>
+  </div>
+  </div>
 </main>
 
 <dialog id="deliver-dialog">

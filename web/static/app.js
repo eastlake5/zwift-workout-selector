@@ -76,7 +76,9 @@ const I18N = {
     "search.primary_type": "主タイプ",
     "search.sub_type": "副タイプ",
     "search.structure": "構造",
-    "search.zone_emphasis": "ゾーン強調 Z",
+    "search.zone_emphasis": "ゾーン強調（滞在率）",
+    "search.all": "すべて",
+    "search.targets": "目標・件数",
     "search.zone_min_pct": "滞在率 ≥",
     "search.flags": "フラグ",
     "search.cadence": "ケイデンス指定",
@@ -99,16 +101,20 @@ const I18N = {
     "search.clear": "検索条件クリア",
 
     "results.title": "候補",
-    "results.sort_by": "並べ替え:",
-    "results.sort_default": "検索順(目標への近さ)",
+    "results.sort_by": "並べ替え",
+    "results.sort_default": "適合順",
     "results.sort_duration": "合計時間",
-    "results.count": "(全{matched}件中 {start}〜{end}件目を表示)",
+    "results.count": "件 · {start}〜{end}件目",
     "results.empty": "該当するワークアウトが見つかりませんでした。検索条件を緩めてみてください。",
     "results.asc": "昇順 ▲",
     "results.desc": "降順 ▼",
     "results.page_prev": "前へ",
     "results.page_next": "次へ",
     "results.page_indicator": "{page} / {total} ページ",
+    "results.col_profile": "プロファイル",
+    "results.col_name": "名前",
+    "results.col_metrics": "分 / TSS / IF",
+    "results.col_type": "タイプ",
     "card.details": "詳細",
     "card.close": "閉じる",
     "card.register": "登録",
@@ -124,6 +130,7 @@ const I18N = {
     "deliveries.refresh": "更新",
     "deliveries.empty": "登録中のワークアウトはありません。",
     "deliveries.remove": "解除",
+    "deliveries.show_older": "古い登録をあと{n}件表示",
     "deliveries.remove_confirm": "解除してよろしいですか？",
     "deliveries.remove_failed": "解除に失敗しました: {msg}",
     "deliveries.sync_failed": "Intervals.icuとの同期に失敗しました: {msg}",
@@ -144,6 +151,9 @@ const I18N = {
     "detail.duration": "時間:",
     "detail.zone_distribution": "ゾーン分布",
     "detail.loading": "読み込み中...",
+    "detail.sections": "セクション",
+    "detail.power_profile": "パワープロファイル",
+    "detail.duration_label": "時間",
 
     "step.freeride_label": "FreeRide（目標なし）",
     "step.maxeffort_label": "MaxEffort（全力）",
@@ -222,7 +232,9 @@ const I18N = {
     "search.primary_type": "Primary Type",
     "search.sub_type": "Sub Type",
     "search.structure": "Structure",
-    "search.zone_emphasis": "Zone Emphasis Z",
+    "search.zone_emphasis": "Zone emphasis (time in zone)",
+    "search.all": "All",
+    "search.targets": "Targets & limit",
     "search.zone_min_pct": "Time in zone ≥",
     "search.flags": "Flags",
     "search.cadence": "Cadence specified",
@@ -245,16 +257,20 @@ const I18N = {
     "search.clear": "Clear Criteria",
 
     "results.title": "Candidates",
-    "results.sort_by": "Sort by:",
-    "results.sort_default": "Search order (closest to target)",
+    "results.sort_by": "Sort",
+    "results.sort_default": "Best fit",
     "results.sort_duration": "Total duration",
-    "results.count": "(showing {start}-{end} of {matched})",
+    "results.count": "matches · {start}–{end}",
     "results.empty": "No matching workouts found. Try loosening your search filters.",
     "results.asc": "Asc ▲",
     "results.desc": "Desc ▼",
     "results.page_prev": "Prev",
     "results.page_next": "Next",
     "results.page_indicator": "Page {page} of {total}",
+    "results.col_profile": "Profile",
+    "results.col_name": "Name",
+    "results.col_metrics": "MIN / TSS / IF",
+    "results.col_type": "Type",
     "card.details": "Details",
     "card.close": "Close",
     "card.register": "Register",
@@ -270,6 +286,7 @@ const I18N = {
     "deliveries.refresh": "Refresh",
     "deliveries.empty": "No workouts currently registered.",
     "deliveries.remove": "Remove",
+    "deliveries.show_older": "Show {n} older",
     "deliveries.remove_confirm": "Remove this delivery?",
     "deliveries.remove_failed": "Failed to remove: {msg}",
     "deliveries.sync_failed": "Failed to sync with Intervals.icu: {msg}",
@@ -290,6 +307,9 @@ const I18N = {
     "detail.duration": "Duration:",
     "detail.zone_distribution": "Zone Distribution",
     "detail.loading": "Loading...",
+    "detail.sections": "Sections",
+    "detail.power_profile": "Power profile",
+    "detail.duration_label": "Duration",
 
     "step.freeride_label": "FreeRide (no target)",
     "step.maxeffort_label": "MaxEffort (all-out)",
@@ -542,8 +562,8 @@ function zoneDistributionHtml(zonePcts, poweredDurationSec) {
     const h = Math.max(pct, pct > 0 ? 4 : 0); // keep a sliver visible for small nonzero pcts
     cols.push(`
       <div class="bar-col">
-        <span class="bar-pct">${pct > 0 ? Math.round(pct) + "%" : ""}</span>
         <div class="bar-track">
+          <span class="bar-pct" style="bottom:calc(${h}% + 2px)">${pct > 0 ? Math.round(pct) + "%" : ""}</span>
           <div class="bar" style="height:${h}%; background:${ZONE_COLOR[z]}"></div>
         </div>
         <span class="bar-label">Z${z}<br>${mins}${t("unit.min")}</span>
@@ -672,7 +692,9 @@ let detailCache = {}; // workout id -> {w, steps} for the full detail record
 
 function updateResultCountLabel() {
   const el = document.getElementById("result-count");
-  if (lastMatchedCount == null) { el.textContent = ""; return; }
+  const numEl = document.getElementById("result-count-num");
+  if (lastMatchedCount == null) { el.textContent = ""; numEl.textContent = ""; return; }
+  numEl.textContent = lastMatchedCount;
   const start = lastMatchedCount === 0 ? 0 : currentOffset + 1;
   const end = currentOffset + lastResults.length;
   el.textContent = t("results.count", {start, end, matched: lastMatchedCount});
@@ -763,6 +785,16 @@ function renderResults() {
   });
 }
 
+// 1a "Spec Sheet" 行: ★ | ミニプロファイル | 名前+タグ | 分/TSS/IF | タイプ | 登録。
+// 行のクリック（またはEnter/Space）で詳細を開閉。★と登録ボタンは行クリックに
+// 伝播させない。
+const TYPE_INK = {recovery: "#98989b", endurance: "#7e9cb8", tempo: "#627d98", threshold: "#416180",
+  vo2: "#2c455d", anaerobic: "#1d2d3d", mixed: "#5d5d60", ftp_test: "#1d1f20"};
+
+function fmtMetric(v, digits) {
+  return v == null ? "-" : Number(v).toFixed(digits);
+}
+
 function renderCard(w, steps) {
   const wrap = document.createElement("div");
   wrap.className = "wcard-wrap";
@@ -770,23 +802,42 @@ function renderCard(w, steps) {
 
   const div = document.createElement("div");
   div.className = "wcard" + (isExpanded ? " expanded" : "");
+  div.tabIndex = 0;
+  div.setAttribute("role", "button");
+  div.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+  div.title = isExpanded ? t("card.close") : t("card.details");
+  const ink = TYPE_INK[w.primary_type] || "#5d5d60";
+  const scheduled = w.active_deliveries?.length
+    ? `<span class="scheduled-badge" title="${escapeHtml(t("card.scheduled_dates", {dates: w.active_deliveries.join(", ")}))}">${t("card.scheduled")}</span>`
+    : "";
   div.innerHTML = `
+    <button class="star-toggle${w.is_favorite ? " on" : ""}" data-id="${w.id}" title="${t(w.is_favorite ? "card.favorite_on" : "card.favorite_off")}">${w.is_favorite ? "★" : "☆"}</button>
     ${stepProfileSvg(steps, {cssClass: "profile-mini"})}
     <div class="main">
-      <div class="name">
-        <button class="star-toggle" data-id="${w.id}" title="${t(w.is_favorite ? "card.favorite_on" : "card.favorite_off")}">${w.is_favorite ? "★" : "☆"}</button>
-        ${escapeHtml(w.name || w.filename)}${w.active_deliveries?.length
-        ? `<span class="scheduled-badge" title="${escapeHtml(t("card.scheduled_dates", {dates: w.active_deliveries.join(", ")}))}">${t("card.scheduled")}</span>`
-        : ""}</div>
-      <div class="meta">${w.duration_min}${t("unit.min")} / TSS ${w.tss ?? "-"} / IF ${w.if ?? "-"} / ${w.primary_type} / ${w.structure_type}</div>
-      <div class="tags">${tagPillsHtml(w.tags)}</div>
+      <div class="name">${escapeHtml(w.name || w.filename)}${scheduled}</div>
+      <div class="tagline">${w.tags.map(escapeHtml).join(" · ")}</div>
+    </div>
+    <div class="metrics">
+      <div><span class="k">MIN</span><span class="v">${fmtMetric(w.duration_min, 0)}</span></div>
+      <div><span class="k">TSS</span><span class="v">${fmtMetric(w.tss, 0)}</span></div>
+      <div><span class="k">IF</span><span class="v">${fmtMetric(w.if, 2)}</span></div>
+    </div>
+    <div class="type">
+      <span class="type-pill" style="color:${ink};border-color:${ink}">${escapeHtml(w.primary_type || "-")}</span>
+      <div class="structure">${escapeHtml(w.structure_type || "")}</div>
     </div>
     <div class="actions">
-      <button class="secondary" data-action="detail" data-id="${w.id}">${isExpanded ? t("card.close") : t("card.details")}</button>
-      <button class="primary" data-action="deliver" data-id="${w.id}" data-name="${escapeHtml(w.name || w.filename)}">${t("card.register")}</button>
+      <button class="primary" data-action="deliver" data-id="${w.id}">${t("card.register")}</button>
     </div>
   `;
-  div.querySelector('[data-action="detail"]').addEventListener("click", () => toggleDetail(w.id));
+  div.addEventListener("click", (ev) => {
+    if (ev.target.closest("button")) return;
+    toggleDetail(w.id);
+  });
+  div.addEventListener("keydown", (ev) => {
+    if (ev.target !== div) return;
+    if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggleDetail(w.id); }
+  });
   div.querySelector('[data-action="deliver"]').addEventListener("click", () => promptDeliver(w.id, w.name || w.filename));
   div.querySelector(".star-toggle").addEventListener("click", () => toggleFavorite(w.id));
   wrap.appendChild(div);
@@ -798,42 +849,50 @@ function renderCard(w, steps) {
     detailEl.innerHTML = cached
       ? detailBodyHtml(cached.w, cached.steps)
       : `<p class="loading">${t("detail.loading")}</p>`;
-    if (cached) detailEl.querySelector(".star-toggle").addEventListener("click", () => toggleFavorite(w.id));
     wrap.appendChild(detailEl);
   }
 
   return wrap;
 }
 
+// 1a の展開詳細: 左にセクション(ブロック)一覧、右にパワープロファイル
+// (100% FTP 線・ケイデンス帯付き)と「概要 / ゾーン分布」の2ボックス、最後に説明文。
+// 名前・★・タイプ・タグは行側に表示済みなので詳細では繰り返さない。
 function detailBodyHtml(w, steps) {
-  const durText = fmtDurationLong(w.duration_min);
+  const refPct = ((CHART_H - heightFrac(1.0) * CHART_H) / VIEWBOX_H * 100).toFixed(2);
+  const overview = [
+    [t("detail.duration_label"), fmtDurationLong(w.duration_min)],
+    ["TSS", w.tss?.toFixed(1) ?? "-"],
+    ["IF", w.if_frac?.toFixed(3) ?? "-"],
+  ].map(([k, v]) => `<div class="ov-row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join("");
   return `
-    <div class="detail-title-row">
-      <h3><button class="star-toggle" data-id="${w.id}" title="${t(w.is_favorite ? "card.favorite_on" : "card.favorite_off")}">${w.is_favorite ? "★" : "☆"}</button> ${escapeHtml(w.name)}</h3>
-      ${DEMO_MODE ? "" : `<a class="btn secondary btn-download" href="/api/workouts/${w.id}/download" download>⬇ .zwo</a>`}
-    </div>
-    <p class="meta-line">${t("detail.primary_type")} ${w.primary_type} / ${t("detail.structure")} ${w.structure_type} / ${t("detail.tags")} ${w.tags.map(escapeHtml).join(", ")}</p>
-    <div class="detail-columns">
+    <div class="detail-grid">
       <div class="detail-left">
+        <div class="field-label">${t("detail.sections")}</div>
         ${blockBarsHtml(steps)}
       </div>
       <div class="detail-right">
-        ${stepProfileSvg(steps, {cssClass: "profile-large", reference: true})}
-        <div class="summary-boxes">
-          <div class="summary-box">
-            <h4>${t("detail.overview")}</h4>
-            <p>⏱ ${t("detail.duration")} ${durText}</p>
-            <p>🔥 TSS: ${w.tss?.toFixed(1) ?? "-"}</p>
-            <p>IF: ${w.if_frac?.toFixed(3) ?? "-"}</p>
+        <div class="field-label">${t("detail.power_profile")}</div>
+        <div class="profile-wrap">
+          ${stepProfileSvg(steps, {cssClass: "profile-large", reference: true})}
+          <span class="ftp-label" style="top:${refPct}%">100% FTP</span>
+        </div>
+        <div class="detail-boxes">
+          <div class="spec-box">
+            <div class="field-label">${t("detail.overview")}</div>
+            ${overview}
           </div>
-          <div class="summary-box">
-            <h4>${t("detail.zone_distribution")}</h4>
+          <div class="spec-box">
+            <div class="field-label">${t("detail.zone_distribution")}</div>
             ${zoneDistributionHtml(w.zone_pcts, w.powered_duration_sec)}
           </div>
         </div>
       </div>
     </div>
-    <p class="description">${escapeHtml(w.description || "")}</p>
+    <div class="detail-foot">
+      <p class="description">${escapeHtml(w.description || "")}</p>
+      ${DEMO_MODE ? "" : `<a class="btn secondary btn-download" href="/api/workouts/${w.id}/download" download>⬇ .zwo</a>`}
+    </div>
   `;
 }
 
@@ -932,6 +991,29 @@ document.getElementById("deliver-form").addEventListener("submit", async (ev) =>
   loadDeliveries();
 });
 
+// 予定日の新しい順に並べ、上位 DELIVERIES_VISIBLE 件だけを常時表示。
+// それより古いものは <details> に折りたたむ（owner request 2026-12: 利用期間が
+// 延びて一覧が長くなりすぎた）。開閉状態は再描画（解除・更新・言語切替）を
+// またいで保持する。
+const DELIVERIES_VISIBLE = 5;
+let deliveriesOlderOpen = false;
+
+function deliveryRow(d) {
+  const div = document.createElement("div");
+  div.className = "dcard";
+  div.innerHTML = `
+    <span>${escapeHtml(d.scheduled_date)} - ${escapeHtml(d.workout_name)}</span>
+    <button class="danger">${t("deliveries.remove")}</button>
+  `;
+  div.querySelector("button").addEventListener("click", async () => {
+    if (!confirm(t("deliveries.remove_confirm"))) return;
+    const res = await fetch(`/api/deliveries/${d.id}`, {method: "DELETE"});
+    if (!res.ok) { alert(t("deliveries.remove_failed", {msg: await res.text()})); return; }
+    loadDeliveries();
+  });
+  return div;
+}
+
 async function loadDeliveries() {
   const rows = await fetch("/api/deliveries").then(r => r.json());
   const container = document.getElementById("deliveries");
@@ -940,21 +1022,18 @@ async function loadDeliveries() {
     container.innerHTML = `<p>${t("deliveries.empty")}</p>`;
     return;
   }
-  for (const d of rows) {
-    const div = document.createElement("div");
-    div.className = "dcard";
-    div.innerHTML = `
-      <span>${escapeHtml(d.scheduled_date)} - ${escapeHtml(d.workout_name)}</span>
-      <button class="danger">${t("deliveries.remove")}</button>
-    `;
-    div.querySelector("button").addEventListener("click", async () => {
-      if (!confirm(t("deliveries.remove_confirm"))) return;
-      const res = await fetch(`/api/deliveries/${d.id}`, {method: "DELETE"});
-      if (!res.ok) { alert(t("deliveries.remove_failed", {msg: await res.text()})); return; }
-      loadDeliveries();
-    });
-    container.appendChild(div);
-  }
+  // API は予定日の昇順。文字列 YYYY-MM-DD なので比較で十分。
+  rows.sort((a, b) => (b.scheduled_date || "").localeCompare(a.scheduled_date || ""));
+  rows.slice(0, DELIVERIES_VISIBLE).forEach(d => container.appendChild(deliveryRow(d)));
+  const older = rows.slice(DELIVERIES_VISIBLE);
+  if (older.length === 0) return;
+  const details = document.createElement("details");
+  details.className = "deliveries-older";
+  details.open = deliveriesOlderOpen;
+  details.innerHTML = `<summary>${t("deliveries.show_older", {n: older.length})}</summary>`;
+  older.forEach(d => details.appendChild(deliveryRow(d)));
+  details.addEventListener("toggle", () => { deliveriesOlderOpen = details.open; });
+  container.appendChild(details);
 }
 
 // --- tag chips (issue④: show what tags are available) ---
@@ -1008,9 +1087,44 @@ document.getElementById("deliveries-refresh").addEventListener("click", async (e
   }
   loadDeliveries();
 });
-document.getElementById("sort-field").addEventListener("change", () => {
-  if (lastMatchedCount == null) return; // no search run yet — nothing to (re-)sort
-  fetchPage(0);
+// 並べ替えは1aデザインのセグメント切替。選択値は hidden の #sort-field に
+// 保持し、buildSearchParams() 等の既存ロジックはそのまま読む。
+function setSortField(value) {
+  document.getElementById("sort-field").value = value;
+  document.querySelectorAll("#sort-seg button").forEach(b => {
+    b.classList.toggle("active", b.dataset.value === value);
+  });
+}
+document.querySelectorAll("#sort-seg button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (btn.dataset.value === document.getElementById("sort-field").value) return;
+    setSortField(btn.dataset.value);
+    if (lastMatchedCount == null) return; // no search run yet — nothing to (re-)sort
+    fetchPage(0);
+  });
+});
+
+// 時間のプリセットチップ: min/max 入力欄を埋めるだけ（検索は「検索」ボタンで実行、
+// 他の条件と同じ操作）。もう一度押すと解除。入力欄を直接編集した場合も
+// 一致するチップがあればハイライトする。
+function syncDurationChips() {
+  const form = document.getElementById("search-form");
+  const min = form.elements.duration_min.value, max = form.elements.duration_max.value;
+  document.querySelectorAll("#duration-chips .chip").forEach(c => {
+    c.classList.toggle("active", (min || max) !== "" && c.dataset.min === min && c.dataset.max === max);
+  });
+}
+document.querySelectorAll("#duration-chips .chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    const form = document.getElementById("search-form");
+    const on = chip.classList.contains("active");
+    form.elements.duration_min.value = on ? "" : chip.dataset.min;
+    form.elements.duration_max.value = on ? "" : chip.dataset.max;
+    syncDurationChips();
+  });
+});
+["duration_min", "duration_max"].forEach(n => {
+  document.getElementById("search-form").elements[n].addEventListener("input", syncDurationChips);
 });
 document.getElementById("sort-dir").addEventListener("click", (ev) => {
   const btn = ev.currentTarget;
@@ -1043,7 +1157,8 @@ document.getElementById("clear-form").addEventListener("click", () => {
   const tagsModeBtn = document.getElementById("tags-mode");
   tagsModeBtn.dataset.mode = "and";
   tagsModeBtn.textContent = "AND";
-  document.getElementById("sort-field").value = "";
+  setSortField("");
+  syncDurationChips();
   const sortDirBtn = document.getElementById("sort-dir");
   sortDirBtn.dataset.dir = "asc";
   sortDirBtn.textContent = t("results.asc");
