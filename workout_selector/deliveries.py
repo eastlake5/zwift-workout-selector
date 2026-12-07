@@ -6,6 +6,8 @@ case the existing delivery is deleted before the new one is created
 ("delete -> recreate", §8) — intervals.icu assigns its own event id, so a
 client-side upsert isn't possible.
 """
+import math
+import re
 import sqlite3
 import time
 
@@ -14,6 +16,53 @@ from . import intervals_api as api
 
 class DeliveryError(Exception):
     pass
+
+
+# Zwift-exported .zwo files carry float32 print noise in numeric attributes
+# (timeoffset="15.000028", Duration="60.000004", Power="0.50449997").
+# intervals.icu rejects some of these outright (2026-11-10: 422 "Not a
+# number: 15.000028" on a textevent timeoffset), so they're cleaned before
+# sending. Noise = a run of 3+ zeros or nines followed by at most 3 stray
+# digits at the end of the fraction; the value is rounded to the digits
+# before that run. Genuine decimals (0.55, 14.695778) are left untouched,
+# except timeoffset: intervals.icu only takes whole seconds there, and a
+# sub-second shift of a text message is harmless, so it's always rounded
+# to the nearest integer.
+# Only the payload is rewritten — the .zwo on disk is never modified.
+_NUM_ATTR_RE = re.compile(r'(\s([A-Za-z_]+)\s*=\s*")(-?\d+)\.(\d+)(")')
+_NOISE_FRAC_RE = re.compile(r'^(\d*?)(?:0{3,}|9{3,})\d{0,3}$')
+
+
+def _clean_number(int_part: str, frac: str):
+    m = _NOISE_FRAC_RE.match(frac)
+    if m is None:
+        return None
+    digits = len(m.group(1))
+    value = round(float("%s.%s" % (int_part, frac)), digits)
+    if digits == 0:
+        text = str(int(value))
+    else:
+        text = ("%.*f" % (digits, value)).rstrip("0").rstrip(".")
+    return "0" if text == "-0" else text
+
+
+def strip_float_noise(zwo_xml: str):
+    """Returns (cleaned_xml, number_of_values_rewritten)."""
+    count = 0
+
+    def repl(m):
+        nonlocal count
+        name, int_part, frac = m.group(2), m.group(3), m.group(4)
+        if name.lower() == "timeoffset":
+            cleaned = str(int(math.floor(float("%s.%s" % (int_part, frac)) + 0.5)))
+        else:
+            cleaned = _clean_number(int_part, frac)
+        if cleaned is None:
+            return m.group(0)
+        count += 1
+        return m.group(1) + cleaned + m.group(5)
+
+    return _NUM_ATTR_RE.sub(repl, zwo_xml), count
 
 
 def _now() -> str:
@@ -43,6 +92,7 @@ def schedule(conn: sqlite3.Connection, workout_id: int, scheduled_date: str,
         raise DeliveryError("no workout with id %s" % workout_id)
     with open(workout["filepath"], "r", encoding="utf-8", errors="replace") as f:
         zwo_xml = f.read()
+    zwo_xml, _ = strip_float_noise(zwo_xml)
 
     if existing is not None and replace:
         cancel(conn, existing["id"], api_key, athlete_id)
