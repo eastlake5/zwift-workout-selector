@@ -72,6 +72,8 @@ const I18N = {
     "search.title": "検索条件",
     "search.toggle_collapse": "▲",
     "search.toggle_expand": "▼",
+    "search.summary_none": "条件なし",
+    "search.summary_more": "ほか{n}件",
     "search.duration_min": "時間(分)",
     "search.primary_type": "主タイプ",
     "search.sub_type": "副タイプ",
@@ -228,6 +230,8 @@ const I18N = {
     "search.title": "Search Criteria",
     "search.toggle_collapse": "▲",
     "search.toggle_expand": "▼",
+    "search.summary_none": "No filters",
+    "search.summary_more": "+{n} more",
     "search.duration_min": "Duration (min)",
     "search.primary_type": "Primary Type",
     "search.sub_type": "Sub Type",
@@ -770,6 +774,7 @@ async function fetchPage(offset) {
 
 async function runSearch(ev) {
   ev.preventDefault();
+  if (NARROW_MQ.matches) setSearchFormCollapsed(true);
   await fetchPage(0);
 }
 
@@ -1313,21 +1318,69 @@ document.getElementById("settings-toggle").addEventListener("click", () => {
   if (!panel.hidden) loadSettings();
 });
 
-// The filter form is long (many fields); on a narrow (mobile) viewport it
-// would otherwise fill the whole screen above the fold, burying the
-// results the ①自動ブラウズ change was meant to surface immediately —
-// desktop keeps the form open by default, same as before this button
-// existed (owner audit, 2026-09).
+// The filter form is long (many fields). On a narrow viewport (phone, or a
+// tablet in portrait — ≤1100px) the rail sits above the results and is
+// folded into a one-line bar showing a summary of the current filters, so
+// the workout list keeps the full width/height; it folds again after each
+// search. Wider screens keep the always-open left rail (owner decision
+// 2026-12, option A).
+const NARROW_MQ = window.matchMedia("(max-width: 1100px)");
+
 function setSearchFormCollapsed(collapsed) {
   const form = document.getElementById("search-form");
   const btn = document.getElementById("search-form-toggle");
   form.hidden = collapsed;
   btn.textContent = t(collapsed ? "search.toggle_expand" : "search.toggle_collapse");
+  document.getElementById("search-panel-header").setAttribute("aria-expanded", String(!collapsed));
+  updateSearchSummary();
 }
-document.getElementById("search-form-toggle").addEventListener("click", () => {
+
+// One-line summary of the active filters for the folded bar, e.g.
+// "60–75 min · interval · Z4". Fields not spelled out are counted.
+function updateSearchSummary() {
+  const params = qs(document.getElementById("search-form"));
+  const range = (lo, hi, unit) => {
+    if (lo && hi) return `${lo}–${hi}${unit}`;
+    if (lo) return `≥${lo}${unit}`;
+    if (hi) return `≤${hi}${unit}`;
+    return null;
+  };
+  const shown = new Set(["name_query", "duration_min", "duration_max", "tss_min", "tss_max",
+    "if_min", "if_max", "primary_type", "sub_type", "structure_type", "zone", "zone_min_pct", "limit"]);
+  const parts = [];
+  const name = params.get("name_query");
+  if (name) parts.push(`“${name}”`);
+  const dur = range(params.get("duration_min"), params.get("duration_max"), " min");
+  if (dur) parts.push(dur);
+  const tss = range(params.get("tss_min"), params.get("tss_max"), "");
+  if (tss) parts.push(`TSS ${tss}`);
+  const ifr = range(params.get("if_min"), params.get("if_max"), "");
+  if (ifr) parts.push(`IF ${ifr}`);
+  ["primary_type", "sub_type", "structure_type"].forEach(k => {
+    if (params.get(k)) parts.push(params.get(k).split(",").join("/"));
+  });
+  const zone = params.get("zone");
+  if (zone) parts.push(params.get("zone_min_pct") ? `${zone} ≥${params.get("zone_min_pct")}%` : zone);
+  const others = [...params.keys()].filter(k => !shown.has(k)).length;
+  if (others) parts.push(t("search.summary_more", {n: others}));
+  document.getElementById("search-summary").textContent =
+    parts.length ? parts.join(" · ") : t("search.summary_none");
+}
+
+function toggleSearchForm(ev) {
+  if (!NARROW_MQ.matches) return;
+  if (ev.type === "keydown") {
+    if (ev.target !== ev.currentTarget || (ev.key !== "Enter" && ev.key !== " ")) return;
+    ev.preventDefault();
+  }
   setSearchFormCollapsed(!document.getElementById("search-form").hidden);
-});
-setSearchFormCollapsed(window.innerWidth <= 720);
+}
+document.getElementById("search-panel-header").addEventListener("click", toggleSearchForm);
+document.getElementById("search-panel-header").addEventListener("keydown", toggleSearchForm);
+// Crossing the breakpoint (rotation, window resize): wide → always open,
+// narrow → folded.
+NARROW_MQ.addEventListener("change", e => setSearchFormCollapsed(e.matches));
+setSearchFormCollapsed(NARROW_MQ.matches);
 
 document.getElementById("save-zwo-dir").addEventListener("click", async () => {
   const zwo_dir = document.getElementById("setting-zwo-dir").value.trim();

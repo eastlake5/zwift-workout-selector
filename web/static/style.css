@@ -257,7 +257,10 @@ button:disabled { opacity: 0.5; cursor: default; }
 .description { margin: 0; font-size: 12.5px; line-height: 1.65; color: #5d5d60; max-width: 78ch; }
 .btn-download { padding: 5px 10px; font-size: 12px; flex-shrink: 0; }
 
-.zone-bars { display: flex; align-items: flex-end; gap: 8px; }
+.zone-bars { display: flex; align-items: flex-start; gap: 8px; }
+/* Top-aligned columns + non-wrapping labels: with bottom alignment, a
+   label that wrapped (e.g. "12分" in a narrow column, but not "9分")
+   pushed only that column's bar track upward (2026-12). */
 .zone-bars .bar-col { display: flex; flex-direction: column; align-items: center; flex: 1; }
 /* Fixed-height track for the bar itself, separate from the %/label text
    around it — those have their own natural (roughly-fixed) height, and
@@ -271,7 +274,7 @@ button:disabled { opacity: 0.5; cursor: default; }
    height always resolves against a stable budget. */
 .zone-bars .bar-track { position: relative; width: 100%; height: 72px; margin-top: 16px; display: flex; align-items: flex-end; flex-shrink: 0; border-bottom: 1px solid rgba(29,31,32,0.3); }
 .zone-bars .bar { width: 100%; min-height: 0; }
-.zone-bars .bar-label { font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em; margin-top: 4px; text-align: center; line-height: 1.3; flex-shrink: 0; }
+.zone-bars .bar-label { font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em; margin-top: 4px; text-align: center; line-height: 1.3; flex-shrink: 0; white-space: nowrap; }
 .zone-bars .bar-pct { position: absolute; left: 0; right: 0; text-align: center; font-size: 11px; line-height: 1.2; color: #5d5d60; font-variant-numeric: tabular-nums; }
 
 /* --- deliver dialog (date/time picker replacing the old prompt()) --- */
@@ -303,31 +306,36 @@ fieldset h4:first-of-type { margin-top: 0.2rem; }
   text-shadow: 0 1px 2px rgba(0,0,0,.35);
 }
 
-/* --- narrow-viewport layout (phone/small tablet) ---
+/* --- narrow-viewport layout ---
    Desktop layout is untouched above this point; everything here only
-   restacks existing elements (no new markup/behavior beyond the search
-   form's collapse toggle, wired in app.js). Single breakpoint, chosen to
-   cover typical phone widths — not attempting multiple tiers (owner
-   preference: simple over precise, 2026-09). */
-@media (max-width: 720px) {
-  main { padding: 0.8rem 0.6rem 1.5rem; }
-  header .brand-sub { display: none; }
-
-  /* Rail stacks above the results; collapse toggle (app.js) only shows here. */
+   restacks existing elements. Three steps, widest first:
+     ≤1100px  phone + tablet portrait: rail moves above the results and
+              folds into a one-line summary bar (toggle wired in app.js)
+     ≤900px   result rows switch to the stacked 2-line layout
+     ≤720px   phone-only spacing / detail stacking */
+@media (max-width: 1100px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .results-col { border-left: none; border-top: 1px solid var(--border); }
-  .search-panel-header { display: flex; }
-  .search-panel-header h2 { margin: 0; }
-  #search-panel { padding-bottom: 16px; }
-  #search-form { margin-top: 12px; }
+  #search-panel { padding: 0; }
+  .search-panel-header { display: flex; gap: 12px; padding: 10px 14px; cursor: pointer; user-select: none; }
+  .search-panel-header:hover { background: var(--card-alt); }
+  .search-panel-header:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .search-panel-heading { display: flex; align-items: baseline; gap: 12px; min-width: 0; flex: 1; }
+  .search-panel-header h2 { margin: 0; flex: none; }
+  .search-summary { min-width: 0; font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .search-panel-header[aria-expanded="true"] .search-summary { display: none; }
+  #search-form { padding: 4px 16px 16px; }
   #search-form[hidden] { display: none; }
+}
+
+@media (max-width: 900px) {
   #results { padding: 0 10px; }
   .results-head { padding: 9px 10px; }
 
   /* Result row: star + name on the first line, profile full-width,
      metrics/type/register button on the last line. */
   .results-cols { display: none; }
-  .wcard { grid-template-columns: 22px minmax(0,1fr) auto; grid-template-areas: "star main main" "prof prof prof" "metrics type actions"; gap: 6px 10px; padding-left: 10px; padding-right: 10px; }
+  .wcard { grid-template-columns: 22px auto minmax(0,1fr) auto; grid-template-areas: "star main main main" "prof prof prof prof" "metrics metrics type actions"; gap: 6px 10px; padding-left: 10px; padding-right: 10px; }
   .wcard .star-toggle { grid-area: star; }
   .wcard .main { grid-area: main; }
   .wcard .profile-mini { grid-area: prof; width: 100%; height: 48px; }
@@ -335,6 +343,13 @@ fieldset h4:first-of-type { margin-top: 0.2rem; }
   .wcard .metrics > div:first-child { padding-left: 0; }
   .wcard .type { grid-area: type; }
   .wcard .actions { grid-area: actions; }
+}
+
+@media (max-width: 720px) {
+  main { padding: 0.8rem 0.6rem 1.5rem; }
+  header .brand-sub { display: none; }
+  .search-panel-heading { flex-direction: column; gap: 2px; }
+  .search-summary { max-width: 100%; }
 
   /* Detail view: sections list, chart and the two boxes stack vertically
      — side-by-side they don't stay legible under ~720px. */

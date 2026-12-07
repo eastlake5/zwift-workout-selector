@@ -126,8 +126,11 @@
 
   <div class="workspace">
   <aside id="search-panel">
-    <div class="search-panel-header">
-      <h2 data-i18n="search.title">検索条件</h2>
+    <div class="search-panel-header" id="search-panel-header" role="button" tabindex="0" aria-controls="search-form">
+      <div class="search-panel-heading">
+        <h2 data-i18n="search.title">検索条件</h2>
+        <div class="search-summary" id="search-summary"></div>
+      </div>
       <button type="button" id="search-form-toggle" class="secondary">▲</button>
     </div>
     <form id="search-form">
