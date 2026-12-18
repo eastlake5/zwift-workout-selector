@@ -34,20 +34,27 @@ def _remove_deleted(conn: sqlite3.Connection, root_dir: str) -> int:
     (renamed/deleted since the last scan) — without this, a stale row's
     filepath 404s on every /steps re-parse and its profile chart silently
     renders blank (found investigating "The Gorby..." 2026-09). A workout
-    with an active delivery is left in place even if its file is gone, so
-    the local record needed to see/cancel that delivery isn't lost."""
+    with an active delivery for today or later is left in place even if its
+    file is gone, so the local record needed to see/cancel that delivery
+    isn't lost. Past deliveries stay 'active' forever once ridden, so they
+    don't count; they're dropped along with the workout, since
+    deliveries.workout_id has no ON DELETE CASCADE and any leftover row
+    would abort the whole scan."""
     root_abs = os.path.abspath(root_dir) + os.sep
+    today = time.strftime("%Y-%m-%d")
     removed = 0
     for row in conn.execute("SELECT id, filepath FROM workouts").fetchall():
         path_abs = os.path.abspath(row["filepath"])
         if not path_abs.startswith(root_abs) or os.path.exists(path_abs):
             continue
-        has_active_delivery = conn.execute(
-            "SELECT 1 FROM deliveries WHERE workout_id = ? AND status = 'active' LIMIT 1",
-            (row["id"],),
+        has_upcoming_delivery = conn.execute(
+            "SELECT 1 FROM deliveries WHERE workout_id = ? AND status = 'active' "
+            "AND scheduled_date >= ? LIMIT 1",
+            (row["id"], today),
         ).fetchone()
-        if has_active_delivery:
+        if has_upcoming_delivery:
             continue
+        conn.execute("DELETE FROM deliveries WHERE workout_id = ?", (row["id"],))
         conn.execute("DELETE FROM workouts WHERE id = ?", (row["id"],))
         removed += 1
     return removed
