@@ -130,6 +130,7 @@ const I18N = {
 
     "deliveries.title": "配信状況(Intervals.icu登録済み)",
     "deliveries.refresh": "更新",
+    "deliveries.file_hint": ".zwoファイルがあるワークアウトの登録だけを表示します。ファイルを削除すると、次の再スキャン後に表示されなくなります(今日以降の予定は残ります)。",
     "deliveries.empty": "登録中のワークアウトはありません。",
     "deliveries.remove": "解除",
     "deliveries.show_older": "古い登録をあと{n}件表示",
@@ -288,6 +289,7 @@ const I18N = {
 
     "deliveries.title": "Delivery Status (registered on Intervals.icu)",
     "deliveries.refresh": "Refresh",
+    "deliveries.file_hint": "Only registrations for workouts whose .zwo file exists are listed. If you delete the file, they disappear after the next rescan (today's and later ones stay).",
     "deliveries.empty": "No workouts currently registered.",
     "deliveries.remove": "Remove",
     "deliveries.show_older": "Show {n} older",
